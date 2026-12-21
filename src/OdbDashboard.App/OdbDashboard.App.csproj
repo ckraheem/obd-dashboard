@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);net10.0-ios</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>OdbDashboard.App</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+
+    <ApplicationTitle>ODB Dashboard</ApplicationTitle>
+    <ApplicationId>com.ckraheem.odbdashboard</ApplicationId>
+    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <!--
+    Android Auto route.
+      sideload (default, the GitHub release APK): CarDisplayActivity only, registered the way
+        AABrowser is (media descriptor, CAR_LAUNCHER + navigation categories), so Android Auto's
+        "Unknown sources" developer setting lets it appear without Google Play.
+      play: adds the Car App Library screen (CarDashboardService, IOT, template descriptor), which
+        Android Auto only shows for apps installed from Google Play. Build with -p:CarAppRoute=play.
+      play-internal: instead adds CarSurfaceService, a navigation-category screen that draws the
+        full live gauges while driving. Play review rejects a navigation app that does not navigate,
+        so this is for the Internal testing track / Internal app sharing only (no review there).
+        Build with -p:CarAppRoute=play-internal.
+  -->
+  <PropertyGroup>
+    <CarAppRoute Condition="'$(CarAppRoute)' == ''">sideload</CarAppRoute>
+    <!-- Play builds: no sideload Car View launcher entries (one phone icon; Android Auto uses the car app). -->
+    <DefineConstants Condition="'$(CarAppRoute)' == 'play' or '$(CarAppRoute)' == 'play-internal'">$(DefineConstants);CAR_PLAY</DefineConstants>
+    <AndroidManifestPlaceholders Condition="'$(CarAppRoute)' == 'play' or '$(CarAppRoute)' == 'play-internal'">carAppDesc=automotive_app_desc_template;appCategory=productivity</AndroidManifestPlaceholders>
+    <!-- appCategory=game: Android Auto (Android 15+) runs sideloaded game/video apps on the car screen
+         while parked — the category AABrowser declares to get there. -->
+    <AndroidManifestPlaceholders Condition="'$(CarAppRoute)' != 'play' and '$(CarAppRoute)' != 'play-internal'">carAppDesc=automotive_app_desc_media;appCategory=game</AndroidManifestPlaceholders>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CarAppRoute)' != 'play'">
+    <Compile Remove="Platforms\Android\CarDashboardService.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CarAppRoute)' != 'play-internal'">
+    <Compile Remove="Platforms\Android\CarSurfaceService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#07090D" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#07090D" BaseSize="128,128" />
+    <MauiImage Include="Resources\Images\*" />
+    <MauiFont Include="Resources\Fonts\*.otf" />
+    <MauiFont Include="Resources\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Shiny.Hosting.Maui" Version="$(ShinyVersion)" />
+    <PackageReference Include="Shiny.BluetoothLE" Version="$(ShinyVersion)" />
+    <!-- Lets Gemini (Android 16+) and Siri ask the app about the car: fuel, status, engine health, trip. -->
+    <PackageReference Include="Shiny.AppFunctions" Version="$(ShinyVersion)" />
+    <PackageReference Include="Shiny.Obd.Ble" Version="$(ShinyObdVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.11" />
+  </ItemGroup>
+
+  <!-- Classic Bluetooth (SPP) exists on Android only; iOS has no classic profile for third-party apps. -->
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PackageReference Include="Shiny.Obd.Bluetooth" Version="$(ShinyObdVersion)" />
+    <!-- Android Auto: Android for Cars App Library (templated car screen). -->
+    <PackageReference Include="Xamarin.AndroidX.Car.App.App" Version="1.7.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OdbDashboard.Core\OdbDashboard.Core.csproj" />
+    <ProjectReference Include="..\OdbDashboard.Graphics\OdbDashboard.Graphics.csproj" />
+    <ProjectReference Include="..\OdbDashboard.Simulation\OdbDashboard.Simulation.csproj" />
+  </ItemGroup>
+</Project>

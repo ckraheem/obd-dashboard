@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OdbDashboard.App.ViewModels"
+             x:Class="OdbDashboard.App.Pages.SensorsPage"
+             x:DataType="vm:SensorsViewModel"
+             x:Name="Page"
+             Title="Live">
+    <Grid RowDefinitions="Auto,*">
+        <Grid Padding="20,18,20,6" ColumnDefinitions="*,Auto">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="LIVE DATA" Style="{StaticResource Caption}" />
+                <Label Text="One live chart at a time, then every value your car reports" Style="{StaticResource Secondary}" />
+            </VerticalStackLayout>
+            <!-- Tap to change how much history the charts show -->
+            <Button Grid.Column="1" Style="{StaticResource GhostButton}" Padding="14,8" FontSize="13"
+                    Text="{Binding WindowSeconds, StringFormat='{0} s'}" Command="{Binding CycleWindowCommand}" VerticalOptions="Center" />
+        </Grid>
+        <ScrollView Grid.Row="1" x:Name="Scroller">
+            <VerticalStackLayout>
+                <!-- Chart picker: only the selected chart is drawn -->
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Padding="14,4">
+                    <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Chips}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ChartChip">
+                                <Button Text="{Binding Name}" Padding="16,6" FontSize="13" CornerRadius="16" HeightRequest="36"
+                                        Command="{Binding BindingContext.SelectChartCommand, Source={x:Reference Page}, x:DataType=ContentPage}"
+                                        CommandParameter="{Binding .}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="False">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Track}" />
+                                            <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </ScrollView>
+                <Label Text="{Binding ChartAbout}" Style="{StaticResource Secondary}" FontSize="12" Margin="20,6,20,0" />
+                <GraphicsView x:Name="ChartsCanvas" Drawable="{Binding Charts}" HeightRequest="{Binding ChartsHeight}" />
+                <Label Text="ALL SENSORS" Style="{StaticResource Caption}" Margin="20,12,20,0" />
+                <GraphicsView x:Name="Canvas" Drawable="{Binding Drawable}" HeightRequest="{Binding GridHeight}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

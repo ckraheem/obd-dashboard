@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <!-- Mirrors OdbDashboard.Graphics.DashboardTheme so XAML screens match the drawn gauges. -->
+    <Color x:Key="Background">#07090D</Color>
+    <Color x:Key="Panel">#0E131A</Color>
+    <Color x:Key="PanelBorder">#1B2430</Color>
+    <Color x:Key="Track">#1A222C</Color>
+    <Color x:Key="TextPrimary">#F2F5F8</Color>
+    <Color x:Key="TextSecondary">#93A1B2</Color>
+    <Color x:Key="TextMuted">#5B6878</Color>
+    <Color x:Key="AccentStart">#00C2FF</Color>
+    <Color x:Key="AccentEnd">#2EF2C5</Color>
+    <Color x:Key="Warning">#FFB020</Color>
+    <Color x:Key="Danger">#FF3B4E</Color>
+    <Color x:Key="Ok">#2EE59D</Color>
+    <Color x:Key="Primary">#2EF2C5</Color>
+</ResourceDictionary>

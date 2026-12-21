@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OdbDashboard</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Shiny.Obd" Version="$(ShinyObdVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.11" />
+  </ItemGroup>
+</Project>

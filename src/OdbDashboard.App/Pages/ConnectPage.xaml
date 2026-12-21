@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OdbDashboard.App.ViewModels"
+             xmlns:svc="clr-namespace:OdbDashboard.App.Services"
+             xmlns:veh="clr-namespace:OdbDashboard.Vehicles;assembly=OdbDashboard.Core"
+             xmlns:ad="clr-namespace:OdbDashboard.Adapters;assembly=OdbDashboard.Core"
+             x:Class="OdbDashboard.App.Pages.ConnectPage"
+             x:DataType="vm:ConnectViewModel"
+             x:Name="Root"
+             Title="Connect">
+    <ContentPage.Resources>
+        <!-- A row in a settings card: title and a short explanation on the left, the control on the right. -->
+        <Style x:Key="RowTitle" TargetType="Label">
+            <Setter Property="FontFamily" Value="InterSemiBold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="RowHint" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+        <Style x:Key="Section" TargetType="Label">
+            <Setter Property="FontFamily" Value="InterDisplayBold" />
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="Margin" Value="4,10,0,0" />
+        </Style>
+        <Style x:Key="Divider" TargetType="BoxView">
+            <Setter Property="HeightRequest" Value="1" />
+            <Setter Property="Color" Value="{StaticResource PanelBorder}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="18,20,18,32" Spacing="14">
+
+            <!-- ── Status: where things stand and the one thing to do next ───────────── -->
+            <Border Style="{StaticResource Card}" Padding="20,20">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Ellipse WidthRequest="16" HeightRequest="16" VerticalOptions="Center" Fill="{Binding StatusColor}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="{Binding StatusTitle}" FontFamily="InterDisplayBold" FontSize="24" />
+                            <Label Text="{Binding Session.StatusText}" Style="{StaticResource Secondary}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Label Text="{Binding AdapterLine}" Style="{StaticResource RowHint}" FontSize="13" />
+                    <Button Text="{Binding PrimaryActionText}" Command="{Binding PrimaryActionCommand}" FontSize="16" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ── Find an adapter ────────────────────────────────────────────────────── -->
+            <Label Text="Find an adapter" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Style="{StaticResource RowHint}" FontSize="13.5"
+                           Text="Plug the adapter into the OBD port under the steering wheel and switch the ignition on, then scan." />
+                    <Button Command="{Binding ScanCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsScanning}" Value="True">
+                                <Setter Property="Text" Value="Stop scanning" />
+                                <Setter Property="Style" Value="{StaticResource GhostButton}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsScanning}" Value="False">
+                                <Setter Property="Text" Value="Scan for adapters" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <ActivityIndicator IsRunning="{Binding IsScanning}" IsVisible="{Binding IsScanning}" Color="{StaticResource AccentEnd}" />
+                    <Label Text="{Binding ScanSummary}" Style="{StaticResource RowHint}" />
+                    <Label Text="{Binding ScanError}" TextColor="{StaticResource Danger}" FontSize="13" />
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Adapters}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="svc:DiscoveredAdapter">
+                                <Border BackgroundColor="{StaticResource Track}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="14,12">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding BindingContext.ConnectCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border WidthRequest="40" HeightRequest="40" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                                                BackgroundColor="#1A2EF2C5">
+                                            <Label Text="OBD" FontFamily="InterSemiBold" FontSize="11" TextColor="{StaticResource AccentEnd}"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                            <Label Text="{Binding DisplayName}" FontFamily="InterSemiBold" />
+                                            <Label Text="{Binding Detail}" Style="{StaticResource RowHint}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="2" Text="Connect ›" FontFamily="InterSemiBold" FontSize="13"
+                                               TextColor="{StaticResource AccentEnd}" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Button Text="{Binding OtherDevicesText}" Style="{StaticResource GhostButton}" FontSize="13"
+                            Command="{Binding ToggleOtherDevicesCommand}" IsVisible="{Binding HasOtherDevices}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding OtherDevices}" Spacing="6">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="svc:DiscoveredAdapter">
+                                <Border BackgroundColor="{StaticResource Background}" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="14,10">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding BindingContext.ConnectCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding DisplayName}" FontSize="14" TextColor="{StaticResource TextSecondary}" />
+                                        <Label Text="{Binding Detail}" FontSize="11.5" TextColor="{StaticResource TextMuted}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ── Your car ───────────────────────────────────────────────────────────── -->
+            <Label Text="Your car" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Car" Style="{StaticResource RowHint}" />
+                    <Picker ItemsSource="{Binding Vehicles}" SelectedItem="{Binding SelectedVehicle}"
+                            ItemDisplayBinding="{Binding DisplayName, x:DataType=veh:VehicleProfile}" />
+                    <Label Text="{Binding SelectedVehicle.EngineCode}" Style="{StaticResource RowHint}" />
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding SelectedVehicle.IsGeneric}">
+                        <Label Style="{StaticResource RowHint}"
+                               Text="Any OBD-II car: enter these so fuel use, km/L and range are right (blank = typical values)." />
+                        <Grid ColumnDefinitions="*,8,*,8,*" RowDefinitions="Auto,Auto">
+                            <Label Text="Tank (L)" Style="{StaticResource RowHint}" />
+                            <Label Grid.Column="2" Text="Engine (L)" Style="{StaticResource RowHint}" />
+                            <Label Grid.Column="4" Text="Redline (rpm)" Style="{StaticResource RowHint}" />
+                            <Entry Grid.Row="1" Text="{Binding GenericTank}" Placeholder="50" Keyboard="Numeric" />
+                            <Entry Grid.Row="1" Grid.Column="2" Text="{Binding GenericEngine}" Placeholder="1.6" Keyboard="Numeric" />
+                            <Entry Grid.Row="1" Grid.Column="4" Text="{Binding GenericRedline}" Placeholder="6500" Keyboard="Numeric" />
+                        </Grid>
+                        <Button Text="Save car details" Style="{StaticResource GhostButton}" Command="{Binding SaveGenericFiguresCommand}" />
+                        <Label Text="{Binding GenericStatus}" Style="{StaticResource RowHint}" />
+                    </VerticalStackLayout>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Label Text="Adapter type" Style="{StaticResource RowHint}" />
+                    <Picker ItemsSource="{Binding AdapterProfiles}" SelectedItem="{Binding SelectedAdapterProfile}"
+                            ItemDisplayBinding="{Binding DisplayName, x:DataType=ad:AdapterProfile}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedAdapterProfile.Notes}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" Style="{StaticResource RowHint}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ── Dashboard look ─────────────────────────────────────────────────────── -->
+            <Label Text="Dashboard look" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto,Auto" RowSpacing="4">
+                        <Label Text="Style" Style="{StaticResource RowHint}" />
+                        <Label Grid.Column="2" Text="Gauges" Style="{StaticResource RowHint}" />
+                        <Picker Grid.Row="1" ItemsSource="{Binding Styles}" SelectedItem="{Binding SelectedStyle}" />
+                        <Picker Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Faces}" SelectedItem="{Binding SelectedFace}" />
+                    </Grid>
+                    <Label Style="{StaticResource RowHint}"
+                           Text="Chill · Sport · Track · Vibrant. Digital gauges are easiest to read in sunlight; Classic has needles. Applies to the phone and Android Auto." />
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Now playing on the dashboard" Style="{StaticResource RowTitle}" />
+                            <Label Text="{Binding NowPlayingStatus}" Style="{StaticResource RowHint}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Allow" Style="{StaticResource GhostButton}" VerticalOptions="Center"
+                                Command="{Binding AllowNowPlayingCommand}" IsVisible="{Binding NowPlayingNeedsAccess}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ── Warnings ───────────────────────────────────────────────────────────── -->
+            <Label Text="Warnings" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Engine temperature" Style="{StaticResource RowTitle}" />
+                            <Label Style="{StaticResource RowHint}" Text="Sound, voice and a red banner on the phone and Android Auto." />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding CoolantAlert}" VerticalOptions="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CoolantAlert}">
+                        <Label Text="{Binding CoolantAlertText}" FontFamily="InterDisplayBold" FontSize="20" VerticalOptions="Center" />
+                        <Stepper Grid.Column="1" Minimum="85" Maximum="125" Increment="1" Value="{Binding CoolantAlertLimit}" />
+                    </Grid>
+                    <Label Style="{StaticResource RowHint}" IsVisible="{Binding CoolantAlert}"
+                           Text="Normal on the City is about 85–100 °C. For desert driving 105 °C is a good limit." />
+                    <Button Text="Test the warning" Style="{StaticResource GhostButton}" Command="{Binding TestAlertCommand}" IsVisible="{Binding CoolantAlert}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ── Second screen ──────────────────────────────────────────────────────── -->
+            <Label Text="Second screen" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Style="{StaticResource RowHint}"
+                           Text="Show this dashboard on another phone over Bluetooth — an old phone makes a good dash display. Pair the two phones once in Android's Bluetooth settings." />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Share this dashboard" Style="{StaticResource RowTitle}" />
+                            <Label Text="{Binding SecondScreen.Status}" Style="{StaticResource RowHint}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding ShareDisplay}" VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Label Text="On the other phone:" Style="{StaticResource RowHint}" />
+                    <Button Text="Use this phone as a display" Style="{StaticResource GhostButton}" Command="{Binding UseAsDisplayCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ── More settings ──────────────────────────────────────────────────────── -->
+            <Label Text="More settings" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Connect automatically" Style="{StaticResource RowTitle}" />
+                            <Label Text="When the app opens, find the adapter used before." Style="{StaticResource RowHint}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding AutoConnect}" VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Keep the screen on" Style="{StaticResource RowTitle}" />
+                            <Label Text="While a dashboard is showing." Style="{StaticResource RowHint}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding KeepScreenOn}" VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Live updates" Style="{StaticResource RowTitle}" />
+                            <Label Text="Speed, coolant and fuel in the notification, and as a chip in the status bar (Android 16+). Opens Android's setting for this app." Style="{StaticResource RowHint}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Open" Style="{StaticResource GhostButton}" VerticalOptions="Center" Command="{Binding OpenLiveUpdateSettingsCommand}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="GPS speed without the adapter" Style="{StaticResource RowTitle}" />
+                            <Label Text="One big speedometer from the phone's GPS when no adapter is connected." Style="{StaticResource RowHint}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding GpsSpeed}" VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Allow clearing trouble codes" Style="{StaticResource RowTitle}" />
+                            <Label Text="Off = the app only ever reads from the car. On = the Health tab can clear codes (this also resets emissions readiness)." Style="{StaticResource RowHint}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding AllowClearCodes}" VerticalOptions="Center" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Button Text="Forget the remembered adapter" Style="{StaticResource GhostButton}" Command="{Binding ForgetCommand}"
+                            IsVisible="{Binding HasRemembered}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ── Try it / help ──────────────────────────────────────────────────────── -->
+            <Label Text="No car nearby?" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Style="{StaticResource RowHint}"
+                           Text="Demo mode plays a built-in Honda City drive around town and on the highway, through the same code as a real car." />
+                    <Button Text="Start demo drive" Style="{StaticResource GhostButton}" Command="{Binding StartDemoCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Troubleshooting" Style="{StaticResource Section}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Reset connection" Style="{StaticResource RowTitle}" />
+                            <Label Text="Keeps failing to connect? This forgets the remembered protocol and searches again." Style="{StaticResource RowHint}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Reset" Style="{StaticResource GhostButton}" VerticalOptions="Center" Command="{Binding ResetConnectionCommand}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource Divider}" />
+                    <Label Text="Adapter log" Style="{StaticResource RowTitle}" />
+                    <Label Text="Every command sent (→) and the adapter's reply (←). Something wrong? Share the log." Style="{StaticResource RowHint}" />
+                    <Button Style="{StaticResource GhostButton}" Command="{Binding ToggleLogCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding ShowLog}" Value="True">
+                                <Setter Property="Text" Value="Hide live log" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Button" Binding="{Binding ShowLog}" Value="False">
+                                <Setter Property="Text" Value="Show live log" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Border BackgroundColor="#05070A" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10" HeightRequest="220"
+                            IsVisible="{Binding ShowLog}">
+                        <ScrollView>
+                            <Label Text="{Binding LogText}" FontSize="11" TextColor="{StaticResource TextSecondary}"
+                                   FontFamily="{OnPlatform Android=monospace, iOS=Menlo}" LineBreakMode="CharacterWrap" />
+                        </ScrollView>
+                    </Border>
+                    <Grid ColumnDefinitions="*,8,*,8,*">
+                        <Button Text="Share log" Command="{Binding ShareLogCommand}" />
+                        <Button Grid.Column="2" Text="Copy" Style="{StaticResource GhostButton}" Command="{Binding CopyLogCommand}" />
+                        <Button Grid.Column="4" Text="Clear" Style="{StaticResource GhostButton}" Command="{Binding ClearLogCommand}" />
+                    </Grid>
+                    <Label Text="{Binding LogStatus}" TextColor="{StaticResource AccentEnd}" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

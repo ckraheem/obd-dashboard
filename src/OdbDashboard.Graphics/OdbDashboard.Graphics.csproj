@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OdbDashboard.Graphics</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Graphics" Version="$(MauiGraphicsVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OdbDashboard.Core\OdbDashboard.Core.csproj" />
+  </ItemGroup>
+</Project>

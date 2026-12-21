@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "shiny": {
+      "source": {
+        "source": "github",
+        "repo": "shinyorg/skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "shiny@shiny": true
+  }
+}

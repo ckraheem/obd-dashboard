@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OdbDashboard.App.ViewModels"
+             x:Class="OdbDashboard.App.Pages.DrivePage"
+             x:DataType="vm:DriveViewModel"
+             Title="Drive">
+    <Grid>
+        <GraphicsView x:Name="Canvas" Drawable="{Binding Drawable}" IsVisible="{Binding IsFull}" />
+        <GraphicsView x:Name="CleanCanvas" Drawable="{Binding CleanDrawable}" IsVisible="{Binding IsClean}" />
+
+        <!-- Switch between the full dashboard and the clean landscape one. Kept small and faint. -->
+        <!-- Full view only: the clean (cluster) view has its own EXIT button in the status bar. -->
+        <Button HorizontalOptions="End" VerticalOptions="End" Margin="0,0,14,14"
+                Padding="14,8" FontSize="13" CornerRadius="18" Opacity="0.75" Text="Clean view"
+                IsVisible="{Binding IsFull}"
+                Style="{StaticResource GhostButton}" Command="{Binding ToggleCleanCommand}" />
+
+        <!-- Shown only while there is no live data. -->
+        <Border Style="{StaticResource Card}" IsVisible="{Binding IsOffline}"
+                HorizontalOptions="Center" VerticalOptions="Center" WidthRequest="340"
+                BackgroundColor="#E60E131A">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="NOT CONNECTED" Style="{StaticResource Caption}" />
+                <Label Text="{Binding Session.StatusText}" Style="{StaticResource Secondary}" />
+                <Button Text="{Binding ConnectRememberedText}" Command="{Binding ConnectRememberedCommand}"
+                        IsVisible="{Binding HasRememberedAdapter}" />
+                <Button Text="Choose an adapter" Command="{Binding GoToConnectCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding HasRememberedAdapter}" Value="True">
+                            <Setter Property="Style" Value="{StaticResource GhostButton}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Text="Try demo drive" Style="{StaticResource GhostButton}" Command="{Binding StartDemoCommand}" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

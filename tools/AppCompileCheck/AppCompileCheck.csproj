@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compile-only check for src/OdbDashboard.App without the Android/iOS SDKs: builds the app's
+    shared C# and XAML as a plain net10.0 MAUI library. Platform folders are excluded (they need the
+    platform SDKs), and #if ANDROID blocks are inactive. Run: dotnet build tools/AppCompileCheck
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <RootNamespace>OdbDashboard.App</RootNamespace>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+    <App>..\..\src\OdbDashboard.App\</App>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(App)**\*.cs" Exclude="$(App)Platforms\**;$(App)obj\**;$(App)bin\**" LinkBase="App" />
+    <MauiXaml Include="$(App)**\*.xaml" Exclude="$(App)obj\**;$(App)bin\**" LinkBase="App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Shiny.Hosting.Maui" Version="$(ShinyVersion)" />
+    <PackageReference Include="Shiny.BluetoothLE" Version="$(ShinyVersion)" />
+    <PackageReference Include="Shiny.Obd.Ble" Version="$(ShinyObdVersion)" />
+    <PackageReference Include="Shiny.AppFunctions" Version="$(ShinyVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.11" />
+  </ItemGroup>
+  <!-- dotnet build tools/AppCompileCheck -p:CheckAndroidPaths=true  also compiles the #if ANDROID code. -->
+  <PropertyGroup Condition="'$(CheckAndroidPaths)' == 'true'">
+    <DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CheckAndroidPaths)' == 'true'">
+    <PackageReference Include="Shiny.Obd.Bluetooth" Version="$(ShinyObdVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OdbDashboard.Core\OdbDashboard.Core.csproj" />
+    <ProjectReference Include="..\..\src\OdbDashboard.Graphics\OdbDashboard.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\OdbDashboard.Simulation\OdbDashboard.Simulation.csproj" />
+  </ItemGroup>
+</Project>

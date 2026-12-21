@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <ShinyObdVersion>1.5.0</ShinyObdVersion>
+    <ShinyVersion>6.5.1</ShinyVersion>
+    <MauiGraphicsVersion>10.0.120</MauiGraphicsVersion>
+  </PropertyGroup>
+</Project>

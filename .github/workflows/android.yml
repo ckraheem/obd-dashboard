@@ -1,0 +1,99 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # to publish the APK as a release asset
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      APP: src/OdbDashboard.App/OdbDashboard.App.csproj
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Keep the Android debug signing key between runs. A fresh runner would create a new random
+      # key each time, every APK would be signed differently, and Android refuses to update an app
+      # whose signature changed ("package conflicts with an existing package"). The key lives only
+      # in this repo's Actions cache — never in the repository.
+      - name: Restore debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/Xamarin/Mono for Android/debug.keystore
+          key: android-debug-keystore-v1
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Unit tests (emulator-backed, no hardware)
+        run: dotnet test tests/OdbDashboard.Core.Tests/OdbDashboard.Core.Tests.csproj -c Release
+
+      - name: Install Android SDK platform and build tools
+        run: >
+          dotnet build $APP -f net10.0-android -t:InstallAndroidDependencies
+          -p:AndroidSdkDirectory=$ANDROID_HOME -p:AcceptAndroidSDKLicenses=true
+
+      # Debug build with the assemblies embedded, so the APK installs and runs on its own
+      # (a plain Debug build relies on Visual Studio's fast deployment and would crash when sideloaded).
+      # Signed automatically with the Android debug key.
+      - name: Build APK
+        run: >
+          dotnet build $APP -c Debug -f net10.0-android
+          -p:AndroidSdkDirectory=$ANDROID_HOME
+          -p:AndroidPackageFormat=apk
+          -p:EmbedAssembliesIntoApk=true
+          -p:ApplicationVersion=${{ github.run_number }}
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp src/OdbDashboard.App/bin/Debug/net10.0-android/*-Signed.apk out/odb-dashboard-${{ github.run_number }}.apk
+          ls -lh out
+
+      # No build artifact: the APK goes to the Releases page below, which does not count against the
+      # Actions storage quota. A 70 MB artifact per build filled it up.
+
+      # A plain .apk on the Releases page: open it on the phone, tap, install. No zip.
+      - name: Publish APK to a release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: ODB Dashboard build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: out/*.apk
+          body: |
+            Debug build ${{ github.run_number }} from `${{ github.ref_name }}` (${{ github.sha }}).
+            On your Android phone: tap the .apk below → Open → allow "Install unknown apps" if asked → Install.
+            From build 23 on, every build is signed with the same key and installs over the previous one.
+
+      # Compile check for the Google Play variant whose Android Auto screen stays up while driving
+      # (CarAppRoute=play-internal). Not published; runs after the release, so a failure here shows the run red but the APK is already out.
+      - name: Compile check (Play internal-testing variant)
+        run: >
+          dotnet build $APP -c Debug -f net10.0-android
+          -p:AndroidSdkDirectory=$ANDROID_HOME
+          -p:CarAppRoute=play-internal

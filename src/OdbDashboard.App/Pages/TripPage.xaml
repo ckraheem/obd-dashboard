@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OdbDashboard.App.ViewModels"
+             x:Class="OdbDashboard.App.Pages.TripPage"
+             x:DataType="vm:TripViewModel"
+             Title="Trip">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+            <Label Text="TRIP COMPUTER" Style="{StaticResource Caption}" />
+
+            <!-- This trip -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="THIS TRIP · AVERAGE" Style="{StaticResource Caption}" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{Binding Headline}" FontFamily="InterDisplayBold" FontSize="64" />
+                        <Label Text="{Binding HeadlineUnit}" TextColor="{StaticResource AccentEnd}" FontSize="20" VerticalOptions="End" Margin="0,0,0,14" />
+                    </HorizontalStackLayout>
+                    <Label Text="From live fuel flow and speed. Shown after 0.5 km. A trip ends after 3 minutes with the engine off, or when you disconnect."
+                           Style="{StaticResource Secondary}" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+
+            <FlexLayout BindableLayout.ItemsSource="{Binding Stats}" Wrap="Wrap" JustifyContent="SpaceBetween">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TripStat">
+                        <Border Style="{StaticResource Card}" FlexLayout.Basis="48%" Margin="0,0,0,12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Label}" Style="{StaticResource Caption}" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="{Binding Value}" FontFamily="InterDisplayBold" FontSize="26" />
+                                    <Label Text="{Binding Unit}" Style="{StaticResource Secondary}" VerticalOptions="End" Margin="0,0,0,4" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+            <Button Text="End trip &amp; start new" Style="{StaticResource GhostButton}" Command="{Binding ResetCommand}" />
+
+            <!-- Odometer -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="ODOMETER" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding Odometer}" FontFamily="InterDisplayBold" FontSize="36" />
+                    <Label Text="{Binding OdometerNote}" Style="{StaticResource Secondary}" FontSize="12" />
+                    <Button Text="Set odometer" Style="{StaticResource GhostButton}" Command="{Binding SetOdometerCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Fuel (estimated for cars without a fuel-level PID) -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="FUEL IN TANK" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding Fuel}" FontFamily="InterDisplayBold" FontSize="36" />
+                    <Label Text="{Binding FuelNote}" Style="{StaticResource Secondary}" FontSize="12" />
+                    <Button Text="Filled up" Style="{StaticResource GhostButton}" Command="{Binding FilledUpCommand}" IsVisible="{Binding FuelEstimated}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Totals -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="MILEAGE" Style="{StaticResource Caption}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Totals}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TripStat">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                    <Label Text="{Binding Label}" Style="{StaticResource Secondary}" WidthRequest="100" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                        <Label Text="{Binding Value}" FontFamily="InterSemiBold" HorizontalTextAlignment="End" />
+                                        <Label Text="{Binding Unit}" Style="{StaticResource Secondary}" FontSize="12" HorizontalTextAlignment="End" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- History -->
+            <Label Text="PAST TRIPS" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+            <Label Text="No saved trips yet." Style="{StaticResource Secondary}">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding History.Count}" Value="0">
+                        <Setter Property="IsVisible" Value="True" />
+                    </DataTrigger>
+                </Label.Triggers>
+                <Label.IsVisible>False</Label.IsVisible>
+            </Label>
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding History}" Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TripRow">
+                        <Border Style="{StaticResource Card}" Padding="16,12">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                <Label Text="{Binding When}" Style="{StaticResource Secondary}" FontSize="12" />
+                                <Label Grid.Column="1" Text="{Binding Economy}" FontFamily="InterDisplayBold" FontSize="20"
+                                       TextColor="{StaticResource AccentEnd}" Grid.RowSpan="2" VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Row="1">
+                                    <Label Text="{Binding Distance}" FontFamily="InterSemiBold" FontSize="18" />
+                                    <Label Text="{Binding Detail}" Style="{StaticResource Secondary}" FontSize="12" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OdbDashboard.Simulation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Shiny.Obd.Emulator" Version="$(ShinyObdVersion)" />
+    <PackageReference Include="Shiny.Obd.Wifi" Version="$(ShinyObdVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OdbDashboard.Core\OdbDashboard.Core.csproj" />
+  </ItemGroup>
+</Project>

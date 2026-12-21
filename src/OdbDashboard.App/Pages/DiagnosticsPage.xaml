@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:OdbDashboard.App.ViewModels"
+             x:Class="OdbDashboard.App.Pages.DiagnosticsPage"
+             x:DataType="vm:DiagnosticsViewModel"
+             Title="Health">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+            <Label Text="VEHICLE HEALTH" Style="{StaticResource Caption}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <HorizontalStackLayout Spacing="10">
+                        <Ellipse WidthRequest="12" HeightRequest="12" VerticalOptions="Center">
+                            <Ellipse.Triggers>
+                                <DataTrigger TargetType="Ellipse" Binding="{Binding MilOn}" Value="True">
+                                    <Setter Property="Fill" Value="{StaticResource Warning}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Ellipse" Binding="{Binding MilOn}" Value="False">
+                                    <Setter Property="Fill" Value="{StaticResource Ok}" />
+                                </DataTrigger>
+                            </Ellipse.Triggers>
+                        </Ellipse>
+                        <Label Text="{Binding Summary}" FontFamily="InterSemiBold" FontSize="17" />
+                    </HorizontalStackLayout>
+                    <Button Text="Read codes" Command="{Binding ReadCommand}" IsEnabled="{Binding CanRead}" />
+                    <!-- Only exists when read-only mode is switched off in Connect → Settings. -->
+                    <Button Text="Clear codes…" Style="{StaticResource DangerButton}"
+                            Command="{Binding ClearCommand}" IsEnabled="{Binding HasReport}" IsVisible="{Binding ClearAllowed}" />
+                    <Label Text="Read-only mode: this app only reads from your car." Style="{StaticResource Secondary}" FontSize="12" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasMisfires}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="MISFIRE COUNTERS" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding MisfireText}" FontFamily="InterSemiBold" FontSize="16" TextColor="{Binding MisfireColor}" />
+                    <Label Text="{Binding MisfireNote}" Style="{StaticResource Secondary}" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Codes}" Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CodeRow">
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" RowDefinitions="Auto,Auto">
+                                <Label Text="{Binding Code}" FontFamily="InterDisplayBold" FontSize="24" VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="{Binding Kind}" TextColor="{Binding KindColor}" Style="{StaticResource Caption}" />
+                                    <Label Text="{Binding System}" Style="{StaticResource Secondary}" FontSize="12" />
+                                </VerticalStackLayout>
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Description}" Margin="0,8,0,0" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasReport}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="EMISSIONS READINESS" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding ReadinessNote}" Style="{StaticResource Secondary}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Monitors}" Spacing="6">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MonitorRow">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Name}" />
+                                    <Label Grid.Column="1" Text="{Binding State}" TextColor="{Binding StateColor}" FontFamily="InterSemiBold" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasReport}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="VEHICLE &amp; ECU" Style="{StaticResource Caption}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Info}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:InfoRow">
+                                <VerticalStackLayout Spacing="1">
+                                    <Label Text="{Binding Label}" Style="{StaticResource Secondary}" FontSize="12" />
+                                    <Label Text="{Binding Value}" FontFamily="InterSemiBold" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

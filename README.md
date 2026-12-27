@@ -1,4 +1,4 @@
-# ODB Dashboard
+# OBD Dashboard
 
 A live OBD-II dashboard for Android and iOS, built with .NET MAUI on [Shiny.Obd](https://github.com/shinyorg/obd). Phase 1 targets one car and one adapter:
 

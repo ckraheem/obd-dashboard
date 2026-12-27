@@ -24,7 +24,7 @@ service. A sideloaded app that declares a Car App Library service seems to get s
 Auto altogether. The Play build swaps in the `template` descriptor and the `CarDashboardService`.
 
 **A: try it now.** Same idea as AABrowser:
-1. Install the latest APK from Releases.
+1. Install the newest APK from the Releases page (a debug build, marked Pre-release).
 2. On the phone, open Android Auto settings and tap **Version and permission info** 10 times to unlock developer mode.
 3. Open **⋮ → Developer settings** and turn on **Unknown sources**.
 4. On the phone, open Android Auto settings → **Customize launcher** and make sure **ODB Car View** is ticked. Sideloaded apps are often unticked by default.
